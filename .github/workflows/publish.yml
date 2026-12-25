@@ -1,0 +1,99 @@
+name: Publish Packages
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      publish_npm:
+        description: "Publish @cloudcdk/sdk to npm (requires NPM_TOKEN secret)"
+        type: boolean
+        default: false
+      publish_pypi:
+        description: "Publish cloudcdk to PyPI (requires PYPI_API_TOKEN secret or Trusted Publishing)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  verify:
+    name: Verify Node & Python
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Test Node.js SDK
+        run: npm --prefix packages/node test
+      - name: Build & Typecheck Node.js SDK
+        working-directory: packages/node
+        run: |
+          npm install --no-save typescript@^5.7.0 @types/node@^22.0.0
+          npm run build
+      - name: Test & Build Python SDK
+        run: |
+          PYTHONPATH=packages/python/src python -m unittest discover -s packages/python/tests -v
+          python -m pip install --upgrade build
+          python -m build packages/python
+      - name: Upload Build Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-artifacts
+          path: |
+            packages/python/dist/*
+
+  publish-npm:
+    needs: verify
+    if: ${{ (startsWith(github.ref, 'refs/tags/v') && vars.ENABLE_NPM_PUBLISH == 'true') || github.event.inputs.publish_npm == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          registry-url: "https://registry.npmjs.org"
+      - name: Build and publish @cloudcdk/sdk
+        working-directory: packages/node
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          npm install --no-save typescript@^5.7.0 @types/node@^22.0.0
+          npm run build
+          npm publish --access public
+
+  publish-pypi:
+    needs: verify
+    if: ${{ (startsWith(github.ref, 'refs/tags/v') && vars.ENABLE_PYPI_PUBLISH == 'true') || github.event.inputs.publish_pypi == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-artifacts
+          path: dist
+      - name: Publish cloudcdk to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          password: ${{ secrets.PYPI_API_TOKEN }}
+
+  github-release:
+    needs: verify
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-artifacts
+          path: dist
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: dist/*

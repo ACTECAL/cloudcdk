@@ -1,5 +1,8 @@
 # CloudCDK — Cloud-Agnostic SDK Wrapper for Node.js & Python
 
+[![CI](https://github.com/ACTECAL/cloudcdk/actions/workflows/ci.yml/badge.svg)](https://github.com/ACTECAL/cloudcdk/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 Write your application code once and run it across **AWS**, **Google Cloud (GCP)**, **Microsoft Azure**, **Oracle Cloud (OCI)**, **on-prem/enterprise connectors** (such as banking/SBI gateways, MinIO, SFTP, HashiCorp Vault), or a zero-cloud **local** environment — simply by changing configuration (`CLOUD_PROVIDER`).
 
 ---

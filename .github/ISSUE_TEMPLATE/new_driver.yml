@@ -1,0 +1,29 @@
+name: New Driver / Connector Request
+description: Propose or volunteer to build a new cloud or custom connector driver (e.g. Oracle OCI, MinIO, HashiCorp Vault)
+title: "[Driver]: "
+labels: ["enhancement", "good first issue"]
+body:
+  - type: input
+    id: provider_name
+    attributes:
+      label: Provider / Connector Name
+      placeholder: "e.g., oci, cloudflare-r2, hashicorp-vault, sftp"
+    validations:
+      required: true
+  - type: checkboxes
+    id: services
+    attributes:
+      label: Services to Support
+      options:
+        - label: Object Storage (`storage`)
+        - label: Secrets Manager (`secrets`)
+        - label: Key-Value / NoSQL (`nosql`)
+        - label: Message Queue (`queue`)
+        - label: Serverless Compute (`compute`)
+  - type: textarea
+    id: details
+    attributes:
+      label: Implementation Notes & Target SDKs
+      description: Which native Node.js and/or Python SDK packages would this driver wrap?
+    validations:
+      required: true

@@ -1,0 +1,14 @@
+services:
+  localstack:
+    image: localstack/localstack:3.8
+    ports:
+      - "4566:4566"
+    environment:
+      - SERVICES=s3,secretsmanager,dynamodb,sqs
+      - AWS_DEFAULT_REGION=us-east-1
+
+  azurite:
+    image: mcr.microsoft.com/azure-storage/azurite:3.33.0
+    ports:
+      - "10000:10000"
+    command: "azurite-blob --blobHost 0.0.0.0"

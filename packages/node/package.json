@@ -1,16 +1,47 @@
 {
   "name": "@cloudcdk/sdk",
   "version": "0.1.0",
-  "description": "Cloud-agnostic runtime CDK/SDK wrapper for AWS, GCP, Azure, and local development",
-  "type": "module",
-  "main": "./src/index.ts",
-  "types": "./src/index.ts",
-  "exports": {
-    ".": "./src/index.ts"
+  "description": "Cloud-agnostic runtime SDK wrapper for AWS, GCP, Azure, Oracle/custom connectors, and local development",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ACTECAL/cloudcdk.git",
+    "directory": "packages/node"
   },
+  "homepage": "https://github.com/ACTECAL/cloudcdk#readme",
+  "bugs": {
+    "url": "https://github.com/ACTECAL/cloudcdk/issues"
+  },
+  "keywords": [
+    "cloud-agnostic",
+    "multi-cloud",
+    "aws",
+    "gcp",
+    "azure",
+    "s3",
+    "secrets-manager",
+    "dynamodb",
+    "sqs",
+    "sdk"
+  ],
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src"
+  ],
   "scripts": {
     "test": "node --test tests/*.test.ts",
-    "typecheck": "tsc --noEmit"
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "npm test && npm run build"
   },
   "engines": {
     "node": ">=22.0.0"

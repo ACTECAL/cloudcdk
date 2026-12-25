@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Cross-Language API Contract
+    url: https://github.com/ACTECAL/cloudcdk/blob/main/spec/contract.md
+    about: Review the shared Node.js and Python API & error mapping specification

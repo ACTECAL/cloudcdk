@@ -1,0 +1,41 @@
+name: Bug Report
+description: Report a bug or provider-mapping discrepancy in Node.js or Python
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: sdk
+    attributes:
+      label: Package
+      options:
+        - "@cloudcdk/sdk (Node.js)"
+        - "cloudcdk (Python)"
+        - "Both"
+    validations:
+      required: true
+  - type: dropdown
+    id: provider
+    attributes:
+      label: Cloud Provider / Driver
+      options:
+        - aws
+        - gcp
+        - azure
+        - local
+        - custom
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the unexpected behavior and include error codes/stack traces.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal Reproduction
+      render: ts
+    validations:
+      required: false

@@ -17,6 +17,11 @@ jobs:
           node-version: "22"
       - name: Run unit tests
         run: npm --prefix packages/node test
+      - name: Build & typecheck TypeScript
+        working-directory: packages/node
+        run: |
+          npm install --no-save typescript@^5.7.0 @types/node@^22.0.0
+          npm run build
       - name: Run Node examples
         run: |
           node examples/node/app.ts
@@ -40,3 +45,47 @@ jobs:
         run: |
           python examples/python/app.py
           python examples/python/custom_connector.py
+
+  integration-localstack:
+    name: AWS Integration (LocalStack)
+    runs-on: ubuntu-latest
+    services:
+      localstack:
+        image: localstack/localstack:3.8
+        ports:
+          - 4566:4566
+        env:
+          SERVICES: s3,secretsmanager,dynamodb,sqs
+          AWS_DEFAULT_REGION: us-east-1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Wait for LocalStack
+        run: |
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:4566/_localstack/health >/dev/null; then
+              echo "LocalStack ready"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "LocalStack failed to start" >&2
+          exit 1
+      - name: Install AWS SDKs for integration test
+        run: |
+          npm --prefix packages/node install --no-save @aws-sdk/client-s3 @aws-sdk/s3-request-presigner @aws-sdk/client-secrets-manager @aws-sdk/client-dynamodb @aws-sdk/lib-dynamodb @aws-sdk/client-sqs
+          python -m pip install boto3
+      - name: Run Node.js LocalStack integration test
+        env:
+          LOCALSTACK_ENDPOINT: http://localhost:4566
+        run: node --test packages/node/integration/localstack.test.ts
+      - name: Run Python LocalStack integration test
+        env:
+          LOCALSTACK_ENDPOINT: http://localhost:4566
+          PYTHONPATH: packages/python/src
+        run: python -m unittest packages/python/integration/test_localstack.py -v
