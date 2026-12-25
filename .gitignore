@@ -1,0 +1,23 @@
+# Node.js
+node_modules/
+packages/node/dist/
+packages/node/*.tsbuildinfo
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+dist/
+build/
+
+# Env & IDE
+.env
+.env.*
+!.env.example
+.DS_Store
+.vscode/
+.idea/

@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  node:
+    name: Node.js (@cloudcdk/sdk)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run unit tests
+        run: npm --prefix packages/node test
+      - name: Run Node examples
+        run: |
+          node examples/node/app.ts
+          node examples/node/custom-connector.ts
+
+  python:
+    name: Python (cloudcdk)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run unit tests
+        env:
+          PYTHONPATH: packages/python/src
+        run: python -m unittest discover -s packages/python/tests -v
+      - name: Run Python examples
+        env:
+          PYTHONPATH: packages/python/src
+        run: |
+          python examples/python/app.py
+          python examples/python/custom_connector.py

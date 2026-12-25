@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cloudcdk"
+version = "0.1.0"
+description = "Cloud-agnostic runtime CDK/SDK wrapper for AWS, GCP, Azure, and local development"
+readme = "../../README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+aws = ["boto3>=1.34.0"]
+gcp = [
+  "google-cloud-storage>=2.14.0",
+  "google-cloud-secret-manager>=2.18.0",
+  "google-cloud-firestore>=2.15.0",
+  "google-cloud-pubsub>=2.19.0",
+]
+azure = [
+  "azure-identity>=1.15.0",
+  "azure-storage-blob>=12.19.0",
+  "azure-keyvault-secrets>=4.8.0",
+  "azure-cosmos>=4.6.0",
+  "azure-servicebus>=7.12.0",
+]
+all = [
+  "cloudcdk[aws,gcp,azure]",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
