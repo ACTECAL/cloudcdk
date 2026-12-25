@@ -53,10 +53,7 @@ class AwsCloudDriver:
         self.queue = _AwsQueue(self)
         self.compute = _AwsCompute(self)
 
-    def _client(self, service: str, operation: str) -> Any:
-        if service in self._clients:
-            return self._clients[service]
-        boto3 = load_optional_module("boto3", "boto3", "aws", operation)
+    def _boto_kwargs(self) -> Dict[str, Any]:
         kwargs: Dict[str, Any] = {}
         region = self._aws.region or os.environ.get("AWS_REGION") or os.environ.get("AWS_DEFAULT_REGION")
         if region:
@@ -69,7 +66,13 @@ class AwsCloudDriver:
             kwargs["aws_secret_access_key"] = self._aws.secret_access_key
             if self._aws.session_token:
                 kwargs["aws_session_token"] = self._aws.session_token
-        client = boto3.client(service, **kwargs)
+        return kwargs
+
+    def _client(self, service: str, operation: str) -> Any:
+        if service in self._clients:
+            return self._clients[service]
+        boto3 = load_optional_module("boto3", "boto3", "aws", operation)
+        client = boto3.client(service, **self._boto_kwargs())
         self._clients[service] = client
         return client
 
@@ -77,14 +80,7 @@ class AwsCloudDriver:
         if "dynamodb_resource" in self._clients:
             return self._clients["dynamodb_resource"].Table(table_name)
         boto3 = load_optional_module("boto3", "boto3", "aws", operation)
-        kwargs: Dict[str, Any] = {}
-        region = self._aws.region or os.environ.get("AWS_REGION") or os.environ.get("AWS_DEFAULT_REGION")
-        if region:
-            kwargs["region_name"] = region
-        endpoint = self._aws.endpoint or os.environ.get("AWS_ENDPOINT_URL")
-        if endpoint:
-            kwargs["endpoint_url"] = endpoint
-        resource = boto3.resource("dynamodb", **kwargs)
+        resource = boto3.resource("dynamodb", **self._boto_kwargs())
         self._clients["dynamodb_resource"] = resource
         return resource.Table(table_name)
 
